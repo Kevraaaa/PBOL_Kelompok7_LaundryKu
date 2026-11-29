@@ -46,19 +46,44 @@ public class Dashboard extends JPanel {
         showDashboard();
     }
 
-    private void navigate(String menu) {
-        if ("Logout".equals(menu)) {
-            onLogout.run();
-            return;
-        }
-        activePage = menu;
-        sidebar.setActive(menu);
-        if ("Dashboard".equals(menu)) {
-            showDashboard();
-        } else {
-            showPlaceholder(menu);
-        }
+ private void navigate(String menu) {
+    if ("Logout".equals(menu)) {
+        onLogout.run();
+        return;
     }
+
+    activePage = menu;
+    sidebar.setActive(menu);
+
+    if ("Dashboard".equals(menu)) {
+        showDashboard();
+
+    } else if ("Transaksi".equals(menu)) {
+        content.removeAll();
+        content.setBorder(BorderFactory.createEmptyBorder());
+        content.add(new TransaksiView(user), BorderLayout.CENTER);
+        content.revalidate();
+        content.repaint();
+
+    } else if ("Pembayaran".equals(menu)) {
+        content.removeAll();
+        content.setBorder(BorderFactory.createEmptyBorder());
+        content.add(new PembayaranView(), BorderLayout.CENTER);
+        content.revalidate();
+        content.repaint();
+
+    } else if ("Laporan".equals(menu)) {
+        content.removeAll();
+        content.setBorder(BorderFactory.createEmptyBorder());
+        content.add(new LaporanView(), BorderLayout.CENTER);
+        content.revalidate();
+        content.repaint();
+
+    } else {
+        showPlaceholder(menu);
+    }
+ }
+    
 
     private void showDashboard() {
         content.removeAll();
