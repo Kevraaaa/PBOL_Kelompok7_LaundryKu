@@ -139,4 +139,65 @@ public class LaporanService {
 
         return total;
     }
+
+    /**
+     * Total Omzet dihitung dari SUM(total_harga) seluruh transaksi yang sedang
+     * ditampilkan (sudah mengikuti filter tanggal).
+     */
+    public BigDecimal hitungTotalOmzet(
+            List<LaporanTransaksi> daftar) {
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (LaporanTransaksi laporan : daftar) {
+            if (laporan.getTotalHarga() != null) {
+                total = total.add(laporan.getTotalHarga());
+            }
+        }
+
+        return total;
+    }
+
+    /**
+     * Total Pembayaran Masuk = SUM(jumlah_bayar) yang berstatus berhasil pada
+     * transaksi yang ditampilkan.
+     */
+    public BigDecimal hitungTotalPembayaranMasuk(
+            List<LaporanTransaksi> daftar) {
+
+        return hitungTotalPendapatan(daftar);
+    }
+
+    /**
+     * Total Sisa Tagihan = SUM(total_harga - total_bayar) per transaksi.
+     * Nilai negatif (pembayaran melebihi tagihan) dianggap 0 agar sisa tagihan
+     * tidak pernah bernilai minus, sama seperti kolom "Sisa Tagihan" di tabel
+     * dan perhitungan di {@link #getLaporan(LocalDate, LocalDate)}.
+     */
+    public BigDecimal hitungTotalSisaTagihan(
+            List<LaporanTransaksi> daftar) {
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (LaporanTransaksi laporan : daftar) {
+
+            BigDecimal totalHarga = laporan.getTotalHarga();
+            BigDecimal totalBayar = laporan.getTotalBayar();
+
+            if (totalHarga == null) {
+                continue;
+            }
+
+            BigDecimal sisa = totalHarga.subtract(
+                    totalBayar == null ? BigDecimal.ZERO : totalBayar);
+
+            if (sisa.signum() < 0) {
+                sisa = BigDecimal.ZERO;
+            }
+
+            total = total.add(sisa);
+        }
+
+        return total;
+    }
 }
