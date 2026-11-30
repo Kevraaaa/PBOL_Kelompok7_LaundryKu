@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -49,6 +50,65 @@ public class UserDAO {
         }
 
         return null;
+    }
+
+    /** Role default untuk setiap akun baru yang mendaftar dari aplikasi. */
+    public static final String ROLE_DEFAULT = "petugas";
+
+    private static final String SQL_INSERT_USER =
+            "INSERT INTO users (nama, username, password, role) " +
+            "VALUES (?, ?, SHA2(?, 256), ?)";
+
+    /**
+     * Mendaftarkan akun baru dengan role default "petugas".
+     *
+     * @return {@code true} bila akun tersimpan, {@code false} bila username
+     *         sudah dipakai.
+     * @throws SQLException bila terjadi kegagalan database selain duplikasi username.
+     */
+    public boolean registerOrThrow(String nama, String username, String password)
+            throws SQLException, IOException {
+        String normalizedUsername = username == null ? "" : username.trim();
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            if (isUsernameTaken(conn, normalizedUsername)) {
+                return false;
+            }
+
+            try (PreparedStatement stmt = conn.prepareStatement(SQL_INSERT_USER)) {
+                stmt.setString(1, nama == null ? "" : nama.trim());
+                stmt.setString(2, normalizedUsername);
+                stmt.setString(3, password == null ? "" : password);
+                stmt.setString(4, ROLE_DEFAULT);
+                return stmt.executeUpdate() == 1;
+            } catch (SQLIntegrityConstraintViolationException duplicate) {
+                // Username bisa terpakai di antara pengecekan dan insert (race condition).
+                LOGGER.log(Level.INFO, "Username sudah digunakan: {0}", normalizedUsername);
+                return false;
+            }
+        }
+    }
+
+    /**
+     * Memeriksa apakah username sudah dipakai. Bersifat case-insensitive sesuai
+     * kolasi MySQL default, sehingga "Admin" dan "admin" dianggap sama.
+     *
+     * @throws SQLException bila query gagal dijalankan.
+     */
+    public boolean isUsernameTaken(String username) throws SQLException, IOException {
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            return isUsernameTaken(conn, username == null ? "" : username.trim());
+        }
+    }
+
+    private boolean isUsernameTaken(Connection conn, String username) throws SQLException {
+        String sql = "SELECT 1 FROM users WHERE username = ? LIMIT 1";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
     }
 
     public List<User> getAllUsers() {
