@@ -1,18 +1,42 @@
-## Getting Started
+# LaundryKu – Sistem Manajemen Laundry
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+## Tentang Aplikasi
+LaundryKu adalah aplikasi manajemen laundry berbasis desktop yang dikembangkan menggunakan **Java Swing** dan **MySQL**. Aplikasi ini dirancang untuk membantu pengelolaan operasional laundry, mulai dari data pelanggan, jenis layanan, transaksi, pembayaran, hingga laporan.
 
-## Folder Structure
+## Fitur Utama
+- **Login:** Autentikasi pengguna untuk mengakses aplikasi.
+- **Dashboard:** Menampilkan ringkasan informasi laundry.
+- **Data Pelanggan:** Mengelola data pelanggan (CRUD).
+- **Data Layanan:** Mengelola jenis dan harga layanan laundry (CRUD).
+- **Transaksi:** Mengelola penerimaan dan proses transaksi laundry.
+- **Pembayaran:** Mengelola pembayaran transaksi.
+- **Laporan:** Menampilkan dan mengekspor laporan transaksi.
 
-The workspace contains two folders by default, where:
+## Teknologi
+- Java
+- Java Swing
+- MySQL
+- JDBC
+- Git & GitHub
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+## Pembagian Tugas Anggota
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+| Anggota | Role | Tanggung Jawab |
+|---|---|---|
+| **M Kevin Ramadhan** | Project Manager & Frontend Developer | Manajemen proyek, GitHub, Login, Dashboard, Sidebar, dan integrasi navigasi. |
+| **Hadziq Naufal S** | Database Engineer & Backend Developer | Perancangan database, ERD, JDBC, dan DAO. |
+| **Chris Martin** | Frontend Developer & UI/UX Designer | Desain antarmuka, Data Pelanggan, Data Layanan, dan CRUD. |
+| **Naufal Awan** | Backend Developer & Quality Assurance | Transaksi, Pembayaran, Laporan, ekspor laporan, dan testing. |
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+## Alur Penggunaan Aplikasi
+1. Pengguna melakukan Login.
+2. Sistem menampilkan Dashboard.
+3. Pengguna mengelola Data Pelanggan dan Data Layanan.
+4. Petugas membuat Transaksi Laundry.
+5. Sistem menghitung biaya berdasarkan layanan dan berat laundry.
+6. Petugas memproses Pembayaran.
+7. Sistem menyediakan Laporan Transaksi yang dapat diekspor.
+8. Pengguna melakukan Logout.
 
-## Dependency Management
-
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+## Pengembangan Tim
+Project dikembangkan secara kolaboratif menggunakan Git dan GitHub. Setiap anggota mengerjakan fitur pada branch masing-masing, kemudian mengajukan Pull Request untuk proses review dan integrasi ke branch utama.

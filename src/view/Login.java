@@ -2,46 +2,43 @@ package view;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.util.Arrays;
-import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 public class Login extends JPanel {
     public interface LoginListener {
         void onLogin(String username, char[] password);
     }
 
-    private static final Color NAVY = new Color(20, 52, 94);
-    private static final Color BLUE = new Color(38, 112, 190);
-    private static final Color MUTED = new Color(105, 121, 142);
-    private static final Color BORDER = new Color(222, 230, 239);
-
     private final JTextField usernameField = new JTextField(22);
     private final JPasswordField passwordField = new JPasswordField(22);
     private final JButton loginButton = new JButton("Masuk ke Dashboard");
     private final JLabel messageLabel = new JLabel(" ", SwingConstants.CENTER);
+    private final JCheckBox showPasswordBox = new JCheckBox("Tampilkan password");
+    private final JCheckBox rememberMeBox = new JCheckBox("Ingat saya");
+
+    private Runnable onRegisterRequested;
 
     public Login(LoginListener listener) {
         setLayout(new BorderLayout());
-        setBackground(new Color(241, 246, 252));
-        setBorder(new EmptyBorder(35, 24, 35, 24));
+        setBackground(LoginCard.BG_LIGHT);
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
 
-        JPanel card = new JPanel(new GridBagLayout());
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(42, 48, 40, 48));
-        card.setPreferredSize(new Dimension(430, 470));
+        JPanel page = LoginCard.background();
+        JPanel card = LoginCard.card(440, 560);
 
         GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridx = 0;
@@ -49,89 +46,179 @@ public class Login extends JPanel {
         constraints.weightx = 1;
         constraints.insets = new Insets(6, 0, 6, 0);
 
-        JLabel brand = new JLabel("LaundryKu", SwingConstants.CENTER);
-        brand.setFont(new Font("SansSerif", Font.BOLD, 32));
-        brand.setForeground(NAVY);
-        addRow(card, constraints, brand, 0);
-
-        JLabel subtitle = new JLabel("Masuk untuk mengelola operasional laundry", SwingConstants.CENTER);
-        subtitle.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        subtitle.setForeground(MUTED);
-        constraints.insets = new Insets(0, 0, 28, 0);
-        addRow(card, constraints, subtitle, 1);
+        LoginCard.brandHeader("Masuk untuk mengelola operasional laundry", constraints, card);
 
         constraints.insets = new Insets(0, 0, 4, 0);
-        addRow(card, constraints, fieldLabel("Username"), 2);
-        styleField(usernameField);
+        LoginCard.addRow(card, constraints, LoginCard.fieldLabel("Username"), 2);
+        LoginCard.styleField(usernameField);
         constraints.insets = new Insets(0, 0, 16, 0);
-        addRow(card, constraints, usernameField, 3);
+        LoginCard.addRow(card, constraints, usernameField, 3);
 
         constraints.insets = new Insets(0, 0, 4, 0);
-        addRow(card, constraints, fieldLabel("Password"), 4);
-        styleField(passwordField);
-        constraints.insets = new Insets(0, 0, 12, 0);
-        addRow(card, constraints, passwordField, 5);
+        LoginCard.addRow(card, constraints, LoginCard.fieldLabel("Password"), 4);
+        LoginCard.styleField(passwordField);
+        constraints.insets = new Insets(0, 0, 8, 0);
+        LoginCard.addRow(card, constraints, passwordField, 5);
 
+        JPanel optionsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        optionsRow.setOpaque(false);
+        LoginCard.styleCheckbox(showPasswordBox);
+        LoginCard.styleCheckbox(rememberMeBox);
+        optionsRow.add(showPasswordBox);
+        optionsRow.add(Box.createHorizontalStrut(16));
+        optionsRow.add(rememberMeBox);
+        constraints.insets = new Insets(0, 0, 14, 0);
+        LoginCard.addRow(card, constraints, optionsRow, 6);
+
+        showPasswordBox.addActionListener(event -> {
+            boolean show = showPasswordBox.isSelected();
+            if (show) {
+                passwordField.setEchoChar((char) 0);
+            } else {
+                passwordField.setEchoChar('\u25CF');
+            }
+        });
+
+        // JLabel biasa akan memotong teks panjang (lebar kartu terbatas), jadi
+        // pesan peringatan memakai HTML agar otomatis turun baris dan tetap utuh.
+        messageLabel.setText(" ");
         messageLabel.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        messageLabel.setForeground(new Color(184, 55, 55));
-        constraints.insets = new Insets(0, 0, 10, 0);
-        addRow(card, constraints, messageLabel, 6);
+        messageLabel.setForeground(LoginCard.ERROR);
+        messageLabel.setHorizontalAlignment(SwingConstants.LEFT);
+        constraints.insets = new Insets(0, 0, 14, 0);
+        LoginCard.addRow(card, constraints, messageLabel, 7);
 
-        loginButton.setFont(new Font("SansSerif", Font.BOLD, 14));
-        loginButton.setForeground(Color.WHITE);
-        loginButton.setBackground(BLUE);
-        loginButton.setFocusPainted(false);
-        loginButton.setBorder(BorderFactory.createEmptyBorder(13, 16, 13, 16));
-        loginButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        LoginCard.stylePrimaryButton(loginButton, "Masuk ke Dashboard");
         loginButton.addActionListener(event -> {
             String username = usernameField.getText().trim();
             char[] password = passwordField.getPassword();
-            if (username.isEmpty() || password.length == 0) {
+            if (username.isEmpty() && password.length == 0) {
                 Arrays.fill(password, '\0');
-                showMessage("Username dan password wajib diisi.");
+                showError("Username dan password belum diisi.");
+                usernameField.requestFocusInWindow();
                 return;
             }
-            showMessage(" ");
+            if (username.isEmpty()) {
+                Arrays.fill(password, '\0');
+                showError("Username belum diisi.");
+                usernameField.requestFocusInWindow();
+                return;
+            }
+            if (password.length == 0) {
+                showError("Password belum diisi.");
+                passwordField.requestFocusInWindow();
+                return;
+            }
+            showMessage(" ", LoginCard.ERROR);
             listener.onLogin(username, password);
         });
-        addRow(card, constraints, loginButton, 7);
+        LoginCard.addRow(card, constraints, loginButton, 8);
 
-        JPanel center = new JPanel(new GridBagLayout());
-        center.setOpaque(false);
-        center.add(card);
-        add(center, BorderLayout.CENTER);
+        JPanel registerRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
+        registerRow.setOpaque(false);
+        JLabel registerPrompt = new JLabel("Belum punya akun?");
+        registerPrompt.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        registerPrompt.setForeground(LoginCard.MUTED);
+        JLabel registerLink = LoginCard.link("Daftar", this::requestRegister);
+        registerRow.add(registerPrompt);
+        registerRow.add(registerLink);
+        constraints.insets = new Insets(0, 0, 0, 0);
+        LoginCard.addRow(card, constraints, registerRow, 9);
+
+        constraints.insets = new Insets(14, 0, 0, 0);
+        LoginCard.addRow(card, constraints, LoginCard.footer(), 10);
+
+        LoginCard.addCentered(page, card);
+        add(page, BorderLayout.CENTER);
+
+        DocumentListener fieldListener = new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { checkFields(); }
+            @Override public void removeUpdate(DocumentEvent e) { checkFields(); }
+            @Override public void changedUpdate(DocumentEvent e) { checkFields(); }
+        };
+        usernameField.getDocument().addDocumentListener(fieldListener);
+        passwordField.getDocument().addDocumentListener(fieldListener);
+        checkFields();
     }
 
-    private static JLabel fieldLabel(String text) {
-        JLabel label = new JLabel(text);
-        label.setFont(new Font("SansSerif", Font.BOLD, 13));
-        label.setForeground(NAVY);
-        return label;
+    private void requestRegister() {
+        if (onRegisterRequested != null) {
+            onRegisterRequested.run();
+        }
     }
 
-    private static void styleField(JTextField field) {
-        field.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        field.setForeground(NAVY);
-        field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER),
-                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
+    /** Dipanggil controller saat pengguna menekan tautan "Daftar". */
+    public void setOnRegisterRequested(Runnable handler) {
+        this.onRegisterRequested = handler;
     }
 
-    private static void addRow(JPanel panel, GridBagConstraints constraints, java.awt.Component component, int row) {
-        constraints.gridy = row;
-        panel.add(component, constraints);
+    private void checkFields() {
+        boolean ready = checkFieldsReady();
+        // Tombol tetap bisa diklik walau belum lengkap, agar user mendapat pesan
+        // peringatan yang jelas (password belum diisi / username belum diisi).
+        loginButton.setEnabled(true);
+        if (!ready) {
+            loginButton.setBackground(LoginCard.NAVY_DARK);
+        } else {
+            loginButton.setBackground(LoginCard.BLUE);
+        }
     }
 
     public void setLoading(boolean loading) {
         loginButton.setEnabled(!loading);
         loginButton.setText(loading ? "Memeriksa..." : "Masuk ke Dashboard");
+        if (loading) {
+            loginButton.setBackground(LoginCard.NAVY_DARK);
+        } else {
+            loginButton.setBackground(checkFieldsReady() ? LoginCard.BLUE : LoginCard.NAVY_DARK);
+        }
+    }
+
+    /** Peringatan kredensial salah (username tidak ada atau password salah). */
+    public void showLoginError() {
+        clearPassword();
+        showError("Password Anda salah atau username tidak terdaftar.");
+        passwordField.requestFocusInWindow();
+    }
+
+    private static String toHtml(String message) {
+        if (message.trim().isEmpty()) {
+            return message;
+        }
+        return "<html><div style='width:300px;text-align:center;'>" + message.replace(" ", "&nbsp;") + "</div></html>";
+    }
+
+    /** Menampilkan pesan peringatan berwarna merah. */
+    public void showError(String message) {
+        messageLabel.setText(toHtml(message));
+        messageLabel.setForeground(LoginCard.ERROR);
+    }
+
+    private boolean checkFieldsReady() {
+        return !usernameField.getText().trim().isEmpty()
+                && passwordField.getPassword().length > 0;
     }
 
     public void showMessage(String message) {
-        messageLabel.setText(message);
+        messageLabel.setText(toHtml(message));
+        messageLabel.setForeground(LoginCard.ERROR);
+    }
+
+    public void showMessage(String message, Color color) {
+        messageLabel.setText(toHtml(message));
+        messageLabel.setForeground(color);
     }
 
     public void clearPassword() {
         passwordField.setText("");
+        showMessage(" ", LoginCard.ERROR);
+    }
+
+    /** Mengosongkan form saat pengguna kembali dari halaman registrasi. */
+    public void prepareAfterRegister() {
+        usernameField.setText("");
+        clearPassword();
+        showMessage(" " , LoginCard.ERROR);
+        usernameField.requestFocusInWindow();
     }
 }

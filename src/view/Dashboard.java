@@ -79,6 +79,20 @@ public class Dashboard extends JPanel {
         content.revalidate();
         content.repaint();
 
+    } else if ("Data Pelanggan".equals(menu)) {
+        content.removeAll();
+        content.setBorder(BorderFactory.createEmptyBorder());
+        content.add(new PelangganView(), BorderLayout.CENTER);
+        content.revalidate();
+        content.repaint();
+
+    } else if ("Data Layanan".equals(menu)) {
+        content.removeAll();
+        content.setBorder(BorderFactory.createEmptyBorder());
+        content.add(new LayananView(), BorderLayout.CENTER);
+        content.revalidate();
+        content.repaint();
+
     } else {
         showPlaceholder(menu);
     }
