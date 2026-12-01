@@ -1,11 +1,4 @@
-
 USE laundryku;
-
--- =====================================
--- 1. DATA USERS (10 DATA)
--- Password contoh: laundry123
--- Disimpan sebagai SHA-256 untuk demo
--- =====================================
 
 INSERT INTO users (nama, username, password, role) VALUES
 ('Administrator', 'admin', SHA2('laundry123', 256), 'admin'),
@@ -20,11 +13,6 @@ INSERT INTO users (nama, username, password, role) VALUES
 ('Petugas 9', 'petugas9', SHA2('laundry123', 256), 'petugas'),
 ('Petugas 10', 'petugas10', SHA2('laundry123', 256), 'petugas');
 
-
--- =====================================
--- 2. DATA PELANGGAN (10 DATA)
--- =====================================
-
 INSERT INTO pelanggan (nama, no_telepon, alamat) VALUES
 ('Andi Saputra', '081234567801', 'Jl. Merdeka No. 1'),
 ('Budi Santoso', '081234567802', 'Jl. Sudirman No. 2'),
@@ -37,11 +25,6 @@ INSERT INTO pelanggan (nama, no_telepon, alamat) VALUES
 ('Indah Permata', '081234567809', 'Jl. Anggrek No. 9'),
 ('Joko Susilo', '081234567810', 'Jl. Pahlawan No. 10'),
 ('bahlil', '0895632025857', 'Jl. budi pembangunan No. 17');
-
-
--- =====================================
--- 3. DATA LAYANAN (10 DATA)
--- =====================================
 
 INSERT INTO layanan
 (nama_layanan, harga_per_kg, estimasi_hari, deskripsi)
@@ -56,8 +39,3 @@ VALUES
 ('Cuci Karpet', 25000, 4, 'Layanan pencucian karpet'),
 ('Cuci Sepatu', 30000, 3, 'Layanan pencucian sepatu'),
 ('Cuci Tas', 25000, 3, 'Layanan pencucian tas');
-
-
--- =====================================
--- SELESAI
--- =====================================

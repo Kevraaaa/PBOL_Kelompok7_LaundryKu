@@ -1,9 +1,7 @@
-
 CREATE DATABASE IF NOT EXISTS laundryku;
 
 USE laundryku;
 
--- 1. TABEL USERS
 CREATE TABLE users (
     id_user INT AUTO_INCREMENT PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
@@ -13,8 +11,6 @@ CREATE TABLE users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-
--- 2. TABEL PELANGGAN
 CREATE TABLE pelanggan (
     id_pelanggan INT AUTO_INCREMENT PRIMARY KEY,
     nama VARCHAR(100) NOT NULL,
@@ -34,8 +30,6 @@ CREATE TABLE layanan (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-
--- 4. TABEL TRANSAKSI
 CREATE TABLE transaksi (
     id_transaksi INT AUTO_INCREMENT PRIMARY KEY,
     kode_transaksi VARCHAR(30) NOT NULL UNIQUE,
@@ -63,7 +57,6 @@ CREATE TABLE transaksi (
 ) ENGINE=InnoDB;
 
 
--- 5. TABEL DETAIL TRANSAKSI
 CREATE TABLE detail_transaksi (
     id_detail INT AUTO_INCREMENT PRIMARY KEY,
     id_transaksi INT NOT NULL,
@@ -82,8 +75,6 @@ CREATE TABLE detail_transaksi (
         REFERENCES layanan(id_layanan)
 ) ENGINE=InnoDB;
 
-
--- 6. TABEL PEMBAYARAN
 CREATE TABLE pembayaran (
     id_pembayaran INT AUTO_INCREMENT PRIMARY KEY,
     id_transaksi INT NOT NULL,
