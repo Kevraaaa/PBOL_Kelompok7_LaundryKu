@@ -26,7 +26,7 @@ LaundryKu adalah aplikasi manajemen laundry berbasis desktop yang dikembangkan m
 | **M Kevin Ramadhan** | Project Manager & Frontend Developer | Manajemen proyek, GitHub, Login, Dashboard, Sidebar, dan integrasi navigasi. |
 | **Hadziq Naufal S** | Database Engineer & Backend Developer | Perancangan database, ERD, JDBC, dan DAO. |
 | **Chris Martin** | Frontend Developer & UI/UX Designer | Desain antarmuka, Data Pelanggan, Data Layanan, dan CRUD. |
-| **Naufal Awan** | Backend Developer & Quality Assurance | Transaksi, Pembayaran, Laporan, ekspor laporan, dan testing. |
+| **Naufal Awan dan Raja Dinata** | Backend Developer & Quality Assurance | Transaksi, Pembayaran, Laporan, ekspor laporan, dan testing. |
 
 ## Alur Penggunaan Aplikasi
 1. Pengguna melakukan Login.
