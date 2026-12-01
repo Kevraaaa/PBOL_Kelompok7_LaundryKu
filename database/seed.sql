@@ -13,6 +13,7 @@ INSERT INTO users (nama, username, password, role) VALUES
 ('Hadziq', 'hadziq', SHA2('laundry123', 256), 'petugas'),
 ('Chris', 'chris', SHA2('laundry123', 256), 'petugas'),
 ('Naufal', 'naufal', SHA2('laundry123', 256), 'petugas'),
+('raja', 'raja', SHA2('laundry123', 256), 'petugas'),
 ('Petugas 6', 'petugas6', SHA2('laundry123', 256), 'petugas'),
 ('Petugas 7', 'petugas7', SHA2('laundry123', 256), 'petugas'),
 ('Petugas 8', 'petugas8', SHA2('laundry123', 256), 'petugas'),
@@ -34,7 +35,8 @@ INSERT INTO pelanggan (nama, no_telepon, alamat) VALUES
 ('Gita Lestari', '081234567807', 'Jl. Mawar No. 7'),
 ('Hendra Wijaya', '081234567808', 'Jl. Kenanga No. 8'),
 ('Indah Permata', '081234567809', 'Jl. Anggrek No. 9'),
-('Joko Susilo', '081234567810', 'Jl. Pahlawan No. 10');
+('Joko Susilo', '081234567810', 'Jl. Pahlawan No. 10'),
+('bahlil', '0895632025857', 'Jl. budi pembangunan No. 17');
 
 
 -- =====================================
